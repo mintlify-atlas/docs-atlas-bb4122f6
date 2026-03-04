@@ -1,0 +1,75 @@
+{
+  "projectType": "general",
+  "projectName": "MotherDuck Examples",
+  "projectDescription": "Ready-to-use starter projects and examples for building with MotherDuck and DuckDB",
+  "theme": "palm",
+  "primaryColor": "#242b2c",
+  "lightColor": "#040404",
+  "darkColor": null,
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Data Ingestion",
+        "pages": [
+          "ingestion/python-ingestion",
+          "ingestion/dbt-ingestion-s3"
+        ]
+      },
+      {
+        "group": "dbt Patterns",
+        "pages": [
+          "dbt/ai-prompt",
+          "dbt/dual-execution",
+          "dbt/metricflow",
+          "dbt/ducklake",
+          "dbt/local-ducklake"
+        ]
+      },
+      {
+        "group": "Data Replication",
+        "pages": [
+          "replication/dlt-postgres"
+        ]
+      },
+      {
+        "group": "Integrations",
+        "pages": [
+          "integrations/grafana",
+          "integrations/sqlmesh",
+          "integrations/motherduck-ui",
+          "integrations/postgres-demo"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Python data ingestion patterns for small and large datasets",
+    "dbt integration patterns including AI functions and dual execution",
+    "Database replication using DLT",
+    "Grafana visualization integration",
+    "SQLMesh transformation workflows",
+    "MetricFlow semantic layer examples",
+    "S3 data ingestion with dbt"
+  ],
+  "publicApiSurface": [
+    "python-ingestion/load_to_motherduck_small.py",
+    "python-ingestion/load_to_motherduck_large.py",
+    "dbt-ai-prompt (dbt project with AI prompt() function)",
+    "dbt-dual-execution (dbt project with local/cloud execution)",
+    "dbt-ingestion-s3 (dbt project with S3 data source)",
+    "dbt-metricflow (dbt project with MetricFlow)",
+    "dbt-ducklake (dbt project with DuckLake pattern)",
+    "dbt-local-ducklake (dbt project with local DuckLake)",
+    "dlt-db-replication/sql_database_pipeline.py",
+    "motherduck-grafana/setup.sh",
+    "sqlmesh-demo (SQLMesh project)",
+    "scripts/get-starter.sh"
+  ]
+}
