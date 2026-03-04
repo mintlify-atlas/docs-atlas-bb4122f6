@@ -1,0 +1,300 @@
+---
+title: "dbt Ingestion from S3"
+description: "Query S3 data directly and build analytical models with dbt and MotherDuck"
+---
+
+This guide demonstrates how to ingest and analyze data directly from S3 using dbt with DuckDB or MotherDuck. You'll learn how to query Parquet files in S3 without copying data and build analytical models on top of that data.
+
+## Overview
+
+This approach showcases a modern analytics workflow where you can:
+
+- Query Parquet files directly from S3 without data movement
+- Build dbt models locally using DuckDB
+- Deploy the same models to MotherDuck for cloud analytics
+- Leverage DuckDB's external file capabilities for zero-copy analytics
+
+<Note>
+The project queries data directly from S3 using DuckDB's external file support—no data copying required.
+</Note>
+
+## Prerequisites
+
+<Steps>
+  <Step title="Install dbt-duckdb">
+    ```bash
+    pip install dbt-duckdb
+    ```
+  </Step>
+  
+  <Step title="Set up MotherDuck">
+    Create a [MotherDuck account](https://motherduck.com/) and obtain your access token
+  </Step>
+  
+  <Step title="Create Database">
+    Create the target database in MotherDuck (via web UI or SQL):
+    ```sql
+    CREATE DATABASE IF NOT EXISTS hacker_news_stats;
+    ```
+  </Step>
+</Steps>
+
+## Project Structure
+
+The dbt project includes:
+
+- **models/sources.yml**: Defines S3 Parquet files as dbt sources
+- **models/top_story_by_comments.sql**: Top HN story by comments per month
+- **models/duckdb_keyword_mentions.sql**: Monthly DuckDB mentions in HN
+- **models/top_domains.sql**: Top 20 domains from HN story URLs
+- **profiles.yml**: Configuration for local and cloud targets
+
+## Configuration
+
+### profiles.yml
+
+Configure both local (DuckDB) and production (MotherDuck) targets:
+
+```yaml profiles.yml
+dbt_ingestion_s3:
+  outputs:
+    local:
+      type: duckdb
+      path: local.db 
+      threads: 1
+    prod:
+      type: duckdb
+      path: "md:hacker_news_stats"
+      threads: 1
+  target: local
+```
+
+<Accordion title="Understanding the configuration">
+  - **local target**: Uses a local DuckDB file (`local.db`) for development
+  - **prod target**: Connects to MotherDuck using the `md:` prefix
+  - **default target**: Set to `local` for safe development
+</Accordion>
+
+### Source Definition
+
+Define external S3 data as a dbt source:
+
+```yaml models/sources.yml
+version: 2
+
+sources:
+  - name: hn_external
+    meta:
+      external_location: "s3://us-prd-motherduck-open-datasets/hacker_news/parquet/{name}.parquet"
+    tables:
+      - name: hacker_news_2024_2025
+```
+
+<Tip>
+The `{name}` placeholder allows dbt to dynamically construct the file path for each table in the source.
+</Tip>
+
+## dbt Models
+
+### Top Story by Comments
+
+Finds the most-commented Hacker News story for each month:
+
+```sql models/top_story_by_comments.sql
+WITH ranked_stories AS (
+    SELECT
+        title,
+        'https://news.ycombinator.com/item?id=' || id AS hn_url,
+        descendants AS nb_comments,
+        YEAR(timestamp) AS year,
+        MONTH(timestamp) AS month,
+        ROW_NUMBER() OVER (
+            PARTITION BY YEAR(timestamp), MONTH(timestamp)
+            ORDER BY descendants DESC
+        ) AS rn
+    FROM {{ source('hn_external', 'hacker_news_2024_2025') }}
+    WHERE type = 'story'
+)
+SELECT
+    year,
+    month,
+    title,
+    hn_url,
+    nb_comments
+FROM ranked_stories
+WHERE rn = 1
+ORDER BY year, month
+```
+
+### DuckDB Keyword Mentions
+
+Counts monthly mentions of "duckdb" in Hacker News stories:
+
+```sql models/duckdb_keyword_mentions.sql
+SELECT
+    YEAR(timestamp) AS year,
+    MONTH(timestamp) AS month,
+    COUNT(*) AS keyword_mentions
+FROM {{ source('hn_external', 'hacker_news_2024_2025') }}
+WHERE
+    (title LIKE '%duckdb%' OR text LIKE '%duckdb%')
+GROUP BY year, month
+ORDER BY year ASC, month ASC
+```
+
+### Top Domains
+
+Extracts and ranks the top 20 domains from HN story URLs:
+
+```sql models/top_domains.sql
+SELECT
+    regexp_extract(url, 'http[s]?://([^/]+)/', 1) AS domain,
+    count(*) AS count
+FROM {{ source('hn_external', 'hacker_news_2024_2025') }}
+WHERE url IS NOT NULL AND regexp_extract(url, 'http[s]?://([^/]+)/', 1) != ''
+GROUP BY domain
+ORDER BY count DESC
+LIMIT 20
+```
+
+<Note>
+All models use the `{{ source() }}` function to reference the S3 data defined in `sources.yml`.
+</Note>
+
+## Running dbt
+
+### Local Development (DuckDB)
+
+Run models locally for testing and development:
+
+```bash
+dbt run --target local
+```
+
+This builds all models in your local DuckDB database (`local.db`).
+
+### Production Deployment (MotherDuck)
+
+<Steps>
+  <Step title="Set MotherDuck Token">
+    Export your MotherDuck token as an environment variable:
+    ```bash
+    export MOTHERDUCK_TOKEN=your_token_here
+    ```
+  </Step>
+  
+  <Step title="Run dbt">
+    Build models in MotherDuck:
+    ```bash
+    dbt run --target prod
+    ```
+  </Step>
+  
+  <Step title="Verify">
+    Query your models in the MotherDuck web UI or via SQL client
+  </Step>
+</Steps>
+
+<Warning>
+Ensure the `hacker_news_stats` database exists in MotherDuck before running dbt with the `prod` target.
+</Warning>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Zero-Copy Analytics" icon="copy">
+    Query S3 Parquet files directly without data duplication
+  </Card>
+  
+  <Card title="Unified Workflow" icon="arrows-repeat">
+    Use the same dbt project for local and cloud environments
+  </Card>
+  
+  <Card title="DuckDB Performance" icon="rocket">
+    Leverage DuckDB's optimized Parquet reader and columnar processing
+  </Card>
+  
+  <Card title="S3 Integration" icon="aws">
+    Native support for reading external files from S3
+  </Card>
+</CardGroup>
+
+## Development Workflow
+
+<Steps>
+  <Step title="Develop Locally">
+    Write and test models using `dbt run --target local`
+  </Step>
+  
+  <Step title="Validate Results">
+    Query local DuckDB to verify model logic:
+    ```bash
+    duckdb local.db "SELECT * FROM top_story_by_comments LIMIT 10"
+    ```
+  </Step>
+  
+  <Step title="Deploy to Production">
+    Once validated, deploy to MotherDuck:
+    ```bash
+    dbt run --target prod
+    ```
+  </Step>
+  
+  <Step title="Share Results">
+    Collaborate with your team using MotherDuck's cloud database
+  </Step>
+</Steps>
+
+## Example Use Cases
+
+<Accordion title="Hacker News Trend Analysis">
+  Track how often specific keywords (like "duckdb") appear in HN stories over time to measure community interest and engagement.
+</Accordion>
+
+<Accordion title="Content Performance">
+  Identify which stories generate the most discussion by analyzing comment counts, helping content creators understand what resonates.
+</Accordion>
+
+<Accordion title="Domain Popularity">
+  Discover which websites are most frequently shared on HN, revealing trusted sources and trending platforms.
+</Accordion>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Explicit Schemas" icon="table">
+    Define clear column names and types in your models for better documentation
+  </Card>
+  
+  <Card title="Test Locally First" icon="vial">
+    Always validate models with the local target before deploying to production
+  </Card>
+  
+  <Card title="Leverage Window Functions" icon="window">
+    Use DuckDB's efficient window functions for ranking and partitioning
+  </Card>
+  
+  <Card title="Optimize Filters" icon="filter">
+    Apply WHERE clauses early to reduce data scanned from S3
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="dbt-duckdb Documentation" icon="book" href="https://github.com/dbt-labs/dbt-duckdb">
+    Learn more about the dbt-duckdb adapter
+  </Card>
+  
+  <Card title="DuckDB Extensions" icon="puzzle-piece" href="https://duckdb.org/docs/extensions/overview">
+    Explore DuckDB extensions for S3, httpfs, and more
+  </Card>
+  
+  <Card title="MotherDuck Docs" icon="duck" href="https://motherduck.com/docs">
+    Comprehensive MotherDuck documentation
+  </Card>
+  
+  <Card title="dbt Best Practices" icon="star" href="https://docs.getdbt.com/guides/best-practices">
+    dbt style guide and conventions
+  </Card>
+</CardGroup>

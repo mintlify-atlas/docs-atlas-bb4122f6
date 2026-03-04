@@ -1,97 +1,204 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "MotherDuck Examples"
+mode: "custom"
 ---
 
-## Setting up
+<div className="relative bg-gradient-to-br from-[#0a0e1a] via-[#0f1420] to-[#0a0e1a] dark:from-[#0a0e1a] dark:via-[#0f1420] dark:to-[#0a0e1a] py-20 overflow-hidden">
+  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(106,90,205,0.15),transparent_50%)]" />
+  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(58,154,58,0.1),transparent_50%)]" />
+  
+  <div className="relative max-w-6xl mx-auto px-6 sm:px-8">
+    <div className="text-center">
+      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+        Ready-to-use MotherDuck starter projects
+      </h1>
+      <p className="text-lg sm:text-xl text-gray-300 dark:text-gray-300 max-w-3xl mx-auto mb-10">
+        Self-contained, copy-or-clone examples with setup instructions, dependencies, and working code—perfect for bootstrapping your next MotherDuck project.
+      </p>
+      <div className="flex flex-wrap gap-4 justify-center">
+        <a
+          href="/quickstart"
+          className="inline-flex items-center px-6 py-3 rounded-lg bg-[#238636] hover:bg-[#2ea043] text-white font-semibold transition-colors no-underline"
+        >
+          Get started
+        </a>
+        <a
+          href="/introduction"
+          className="inline-flex items-center px-6 py-3 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-white font-semibold transition-colors no-underline"
+        >
+          Browse examples
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white mb-3">
+    Quick start
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    The fastest way to get a starter project is using the get-starter script. It downloads only the project you need.
+  </p>
+  
+  <Steps>
+    <Step title="Choose a starter project">
+      Browse the available examples in the sidebar. Each starter is self-contained with its own README, dependencies, and example code.
+    </Step>
+    <Step title="Download the starter">
+      Run the get-starter script with your chosen project name:
+      ```bash
+      curl -fsSL https://raw.githubusercontent.com/motherduckdb/motherduck-examples/main/scripts/get-starter.sh | bash -s <starter-name>
+      ```
+      For example, to get the Python ingestion starter:
+      ```bash
+      curl -fsSL https://raw.githubusercontent.com/motherduckdb/motherduck-examples/main/scripts/get-starter.sh | bash -s python-ingestion
+      ```
+    </Step>
+    <Step title="Set up your MotherDuck credentials">
+      Most starters require a MotherDuck account and access token:
+      - Sign up at [motherduck.com](https://motherduck.com) (free tier available)
+      - Get your token from [Settings → Access Tokens](https://app.motherduck.com)
+      - Set it as an environment variable or in a `.env` file
+    </Step>
+    <Step title="Run the example">
+      Follow the README in your downloaded starter project. Most projects use `uv` for Python dependency management or standard dbt commands.
+    </Step>
+  </Steps>
+</div>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white mb-3">
+    Explore by category
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Choose a category to find examples for your use case.
+  </p>
+  
+  <CardGroup cols={2}>
     <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+      title="Data ingestion"
+      icon="download"
+      href="/ingestion/python-ingestion"
+    >
+      Python and dbt patterns for loading data from APIs, S3, and other sources into MotherDuck.
+    </Card>
+    <Card
+      title="dbt patterns"
+      icon="wand-magic-sparkles"
+      href="/dbt/ai-prompt"
+    >
+      Advanced dbt workflows including AI functions, dual execution, and MetricFlow semantic layers.
+    </Card>
+    <Card
+      title="Data replication"
+      icon="rotate"
+      href="/replication/dlt-postgres"
+    >
+      Replicate data from PostgreSQL and other databases to MotherDuck using DLT.
+    </Card>
+    <Card
+      title="Integrations"
+      icon="plug"
+      href="/integrations/grafana"
+    >
+      Connect MotherDuck to Grafana, SQLMesh, and other tools in your data stack.
+    </Card>
+  </CardGroup>
+</div>
 
-## Create beautiful pages
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white mb-3">
+    Featured examples
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Popular starter projects to get you building quickly.
+  </p>
+  
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a href="/ingestion/python-ingestion" className="group block rounded-2xl border border-gray-200 dark:border-[#27272a] hover:border-[#242b2c] dark:hover:border-[#6a5acd] overflow-hidden transition-colors no-underline">
+      <div className="p-6 bg-white dark:bg-[#1a1d27]">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors">
+          Python data ingestion
+        </h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+          Load data from APIs into MotherDuck using Python. Includes patterns for small and large datasets with Pandas and PyArrow.
+        </p>
+        <span className="text-sm text-[#242b2c] dark:text-gray-400 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors inline-flex items-center gap-1">
+          View example
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
+    
+    <a href="/dbt/ai-prompt" className="group block rounded-2xl border border-gray-200 dark:border-[#27272a] hover:border-[#242b2c] dark:hover:border-[#6a5acd] overflow-hidden transition-colors no-underline">
+      <div className="p-6 bg-white dark:bg-[#1a1d27]">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors">
+          dbt with AI functions
+        </h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+          Use MotherDuck's AI prompt() function in dbt pipelines to transform unstructured text into structured data.
+        </p>
+        <span className="text-sm text-[#242b2c] dark:text-gray-400 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors inline-flex items-center gap-1">
+          View example
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
+    
+    <a href="/dbt/dual-execution" className="group block rounded-2xl border border-gray-200 dark:border-[#27272a] hover:border-[#242b2c] dark:hover:border-[#6a5acd] overflow-hidden transition-colors no-underline">
+      <div className="p-6 bg-white dark:bg-[#1a1d27]">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors">
+          dbt dual execution
+        </h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+          Run dbt models across both local DuckDB files and cloud MotherDuck databases in a single workflow.
+        </p>
+        <span className="text-sm text-[#242b2c] dark:text-gray-400 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors inline-flex items-center gap-1">
+          View example
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
+    
+    <a href="/replication/dlt-postgres" className="group block rounded-2xl border border-gray-200 dark:border-[#27272a] hover:border-[#242b2c] dark:hover:border-[#6a5acd] overflow-hidden transition-colors no-underline">
+      <div className="p-6 bg-white dark:bg-[#1a1d27]">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors">
+          PostgreSQL replication with DLT
+        </h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+          Efficiently replicate PostgreSQL tables to MotherDuck using DLT with parallelization and optimized batch sizes.
+        </p>
+        <span className="text-sm text-[#242b2c] dark:text-gray-400 group-hover:text-[#242b2c] dark:group-hover:text-[#6a5acd] transition-colors inline-flex items-center gap-1">
+          View example
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
+  </div>
+</div>
 
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<div className="mt-20 mb-16 max-w-5xl mx-auto px-6">
+  <div className="rounded-2xl border border-gray-200 dark:border-[#27272a] bg-gradient-to-br from-white to-gray-50 dark:from-[#1a1d27] dark:to-[#0f1117] p-8 sm:p-12 text-center">
+    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      Ready to start building?
+    </h2>
+    <p className="text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">
+      Choose a starter project and get up and running in minutes. Each example includes everything you need to start building with MotherDuck.
+    </p>
+    <a
+      href="/quickstart"
+      className="inline-flex items-center px-6 py-3 rounded-lg bg-[#238636] hover:bg-[#2ea043] text-white font-semibold transition-colors no-underline"
+    >
+      Get started now
+    </a>
+  </div>
+</div>

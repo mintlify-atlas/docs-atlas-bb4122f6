@@ -1,0 +1,95 @@
+---
+title: "Introduction"
+description: "Ready-to-use starter projects for building with MotherDuck"
+---
+
+MotherDuck Examples are self-contained, copy-or-clone projects with setup instructions, dependencies, and example code—perfect for bootstrapping your next MotherDuck project.
+
+## What are MotherDuck Examples?
+
+Each starter project is a complete, working example that demonstrates specific patterns and use cases for working with MotherDuck. Instead of starting from scratch, you can clone a starter project that closely matches your use case and customize it for your needs.
+
+<Note>
+All starter projects are self-contained with their own README, dependencies, and setup instructions.
+</Note>
+
+## Who are these for?
+
+MotherDuck Examples are designed for:
+
+<CardGroup cols={2}>
+  <Card title="Developers" icon="code">
+    Building data applications and pipelines with MotherDuck
+  </Card>
+  <Card title="Data Engineers" icon="database">
+    Setting up data ingestion, transformation, and replication workflows
+  </Card>
+  <Card title="Analytics Engineers" icon="chart-line">
+    Creating dbt projects and semantic layers with MotherDuck
+  </Card>
+  <Card title="Teams" icon="users">
+    Standardizing patterns and best practices across projects
+  </Card>
+</CardGroup>
+
+## What's available?
+
+MotherDuck Examples are organized by use case:
+
+### Data Ingestion
+
+Learn different approaches for loading data into MotherDuck:
+
+- **[python-ingestion](/ingestion/python-ingestion)** - Python data ingestion patterns for small and large datasets
+- **[dbt-ingestion-s3](/ingestion/dbt-ingestion-s3)** - Ingest data from S3 using dbt (local and cloud)
+
+### dbt Patterns
+
+Explore dbt workflows and patterns with MotherDuck:
+
+- **[dbt-ai-prompt](/dbt/ai-prompt)** - Use AI functions in dbt to transform unstructured text
+- **[dbt-dual-execution](/dbt/dual-execution)** - Run dbt models across local and cloud databases
+- **[dbt-metricflow](/dbt/metricflow)** - Build semantic layer with MetricFlow (local and cloud)
+
+### Data Replication
+
+Replicate data from external sources:
+
+- **[dlt-db-replication](/replication/dlt-postgres)** - Replicate PostgreSQL to MotherDuck using DLT
+
+### Integrations
+
+Connect MotherDuck with visualization and analytics tools:
+
+- **[motherduck-grafana](/integrations/grafana)** - Connect Grafana to MotherDuck for visualization
+
+## Requirements
+
+Most starter projects require:
+
+<Steps>
+  <Step title="MotherDuck account">
+    Sign up at [motherduck.com](https://motherduck.com) (free tier available)
+  </Step>
+  <Step title="MotherDuck token">
+    Get your access token from [Settings → Access Tokens](https://app.motherduck.com)
+  </Step>
+  <Step title="Project-specific tools">
+    Some projects require dbt, Python, or other tools (installed via project dependencies)
+  </Step>
+</Steps>
+
+<Tip>
+Check each starter project's README for specific requirements and setup instructions.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get your first starter project in minutes
+  </Card>
+  <Card title="Browse examples" icon="folder-open" href="/ingestion/python-ingestion">
+    Explore all available starter projects
+  </Card>
+</CardGroup>

@@ -1,0 +1,374 @@
+---
+title: MetricFlow with dbt
+description: Use dbt's MetricFlow semantic layer with DuckDB and MotherDuck for consistent metrics
+---
+
+This example demonstrates how to use dbt's MetricFlow semantic layer with DuckDB (local) and MotherDuck (cloud). Define metrics once and query them from anywhere.
+
+## Overview
+
+MetricFlow is dbt's semantic layer that allows you to:
+- Define metrics once in YAML
+- Query metrics with a simple CLI
+- Ensure consistency across your organization
+- Support both local DuckDB and MotherDuck
+
+<Note>
+DuckDB and MotherDuck are fully supported by MetricFlow. The same metric definitions work seamlessly in both environments.
+</Note>
+
+## Installation
+
+<Steps>
+  <Step title="Create virtual environment">
+    ```bash
+    python3 -m venv venv
+    source venv/bin/activate
+    ```
+  </Step>
+
+  <Step title="Install packages">
+    ```bash
+    pip install dbt-duckdb dbt-metricflow
+    ```
+  </Step>
+</Steps>
+
+## Configuration
+
+### profiles.yml
+
+Configure both local and cloud targets:
+
+```yaml profiles.yml
+ecommerce_metrics:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: ecommerce_local.duckdb
+      threads: 4
+
+    motherduck:
+      type: duckdb
+      path: md:ecommerce_test_db
+      threads: 4
+      settings:
+        # MotherDuck token picked up from MOTHERDUCK_TOKEN env var
+```
+
+## Project Structure
+
+```
+metricflow-example/
+├── profiles.yml                    # dbt configs (local & cloud)
+└── ecommerce_metrics/
+    ├── seeds/raw_orders.csv        # 20 sample orders
+    └── models/
+        ├── fct_orders.sql          # Fact table
+        ├── metricflow_time_spine.sql
+        └── semantic_models.yml     # Metrics definitions
+```
+
+## Models
+
+### Fact Table
+
+Create a fact table from your raw data:
+
+```sql models/fct_orders.sql
+{{
+  config(
+    materialized='table'
+  )
+}}
+
+SELECT
+    order_id,
+    customer_id,
+    CAST(order_date AS DATE) as order_date,
+    status,
+    amount
+FROM {{ ref('raw_orders') }}
+```
+
+### Time Spine
+
+Define a time dimension for time-based queries:
+
+```sql models/metricflow_time_spine.sql
+{{
+  config(
+    materialized='table'
+  )
+}}
+
+WITH date_spine AS (
+    SELECT
+        CAST(date_day AS DATE) AS date_day
+    FROM (
+        SELECT
+            UNNEST(generate_series(
+                DATE '2024-01-01',
+                DATE '2025-12-31',
+                INTERVAL '1 day'
+            )) AS date_day
+    ) dates
+)
+
+SELECT
+    date_day
+FROM date_spine
+```
+
+### Semantic Models
+
+Define your semantic model and metrics:
+
+```yaml models/semantic_models.yml
+time_spines:
+  - name: time_spine
+    model: ref('metricflow_time_spine')
+    time_column: date_day
+    grains:
+      - name: day
+        column: date_day
+
+semantic_models:
+  - name: orders
+    description: E-commerce order transactions
+    model: ref('fct_orders')
+    defaults:
+      agg_time_dimension: order_date
+
+    entities:
+      - name: order_id
+        type: primary
+        expr: order_id
+      - name: customer
+        type: foreign
+        expr: customer_id
+
+    dimensions:
+      - name: order_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: status
+        type: categorical
+
+    measures:
+      - name: order_count
+        agg: count
+        expr: order_id
+      - name: total_revenue
+        agg: sum
+        expr: amount
+      - name: average_order_value
+        agg: average
+        expr: amount
+      - name: unique_customers
+        agg: count_distinct
+        expr: customer_id
+
+metrics:
+  - name: revenue
+    description: Total revenue from all orders
+    type: simple
+    label: Total Revenue
+    type_params:
+      measure: total_revenue
+
+  - name: orders
+    description: Total number of orders
+    type: simple
+    label: Order Count
+    type_params:
+      measure: order_count
+
+  - name: avg_order_value
+    description: Average order value
+    type: simple
+    label: Average Order Value
+    type_params:
+      measure: average_order_value
+
+  - name: revenue_per_customer
+    description: Average revenue per customer
+    type: derived
+    label: Revenue Per Customer
+    type_params:
+      expr: revenue / customers
+      metrics:
+        - revenue
+        - customers
+
+  - name: customers
+    description: Count of unique customers
+    type: simple
+    label: Customer Count
+    type_params:
+      measure: unique_customers
+```
+
+## Usage
+
+### Local DuckDB
+
+<Steps>
+  <Step title="Load data">
+    ```bash
+    DBT_PROFILES_DIR=.. dbt seed
+    DBT_PROFILES_DIR=.. dbt run
+    ```
+  </Step>
+
+  <Step title="Query metrics">
+    ```bash
+    DBT_PROFILES_DIR=.. mf query --metrics revenue,orders,customers --group-by metric_time__month
+    ```
+    
+    Expected output:
+    ```
+    metric_time__month      revenue    orders    customers
+    --------------------  ---------  --------  -----------
+    2024-01-01T00:00:00     1962.29        10            6
+    2024-02-01T00:00:00     2621.73        10           10
+    ```
+  </Step>
+</Steps>
+
+### MotherDuck
+
+<Steps>
+  <Step title="Set token">
+    ```bash
+    export motherduck_token='your_token_here'
+    ```
+  </Step>
+
+  <Step title="Create database (first time)">
+    ```bash
+    python -c "import duckdb; conn = duckdb.connect('md:'); conn.execute('CREATE DATABASE ecommerce_test_db')"
+    ```
+  </Step>
+
+  <Step title="Load data to cloud">
+    ```bash
+    DBT_PROFILES_DIR=.. dbt seed --target motherduck
+    DBT_PROFILES_DIR=.. dbt run --target motherduck
+    ```
+  </Step>
+
+  <Step title="Query metrics from cloud">
+    ```bash
+    DBT_PROFILES_DIR=.. DBT_TARGET=motherduck mf query --metrics revenue,orders,customers --group-by metric_time__month
+    ```
+  </Step>
+</Steps>
+
+## Query Examples
+
+<CodeGroup>
+```bash Single metric
+mf query --metrics revenue
+```
+
+```bash Group by month
+mf query --metrics revenue --group-by metric_time__month
+```
+
+```bash Multiple metrics
+mf query --metrics revenue,orders,avg_order_value --group-by metric_time__month
+```
+
+```bash Derived metrics
+mf query --metrics revenue_per_customer --group-by metric_time__month
+```
+
+```bash Explain SQL
+mf query --metrics revenue --group-by order_id__status --explain
+```
+</CodeGroup>
+
+## Available Metrics
+
+<Accordion title="revenue">
+Total revenue from all orders
+- **Type**: Simple
+- **Aggregation**: Sum of order amounts
+- **Supports**: Time dimensions, filtering
+</Accordion>
+
+<Accordion title="orders">
+Total number of orders
+- **Type**: Simple
+- **Aggregation**: Count of orders
+- **Supports**: Time dimensions, filtering
+</Accordion>
+
+<Accordion title="customers">
+Count of unique customers
+- **Type**: Simple
+- **Aggregation**: Count distinct customer IDs
+- **Supports**: Time dimensions, filtering
+</Accordion>
+
+<Accordion title="avg_order_value">
+Average order value
+- **Type**: Simple
+- **Aggregation**: Average of order amounts
+- **Supports**: Time dimensions, filtering
+</Accordion>
+
+<Accordion title="revenue_per_customer">
+Average revenue per customer
+- **Type**: Derived
+- **Calculation**: revenue / customers
+- **Supports**: Time dimensions, filtering
+</Accordion>
+
+## How It Works
+
+```
+Your Query → MetricFlow → dbt-duckdb Adapter → DuckDB/MotherDuck
+                ↓
+         Generates SQL
+```
+
+<Note>
+MetricFlow has a native DuckDB SQL renderer. The dbt-duckdb adapter handles connections to both local DuckDB and MotherDuck using the same code path - just different connection strings.
+</Note>
+
+## Benefits
+
+<Accordion title="Consistency">
+- Define metrics once in YAML
+- Same logic everywhere it's used
+- No SQL copy-paste errors
+- Single source of truth
+</Accordion>
+
+<Accordion title="Flexibility">
+- Query from CLI, BI tools, or applications
+- Support multiple time grains (day/month/year)
+- Filter and group dynamically
+- Work locally or in cloud
+</Accordion>
+
+<Accordion title="Maintainability">
+- Update metrics in one place
+- Version control metric definitions
+- Document metrics alongside code
+- Easy to audit and review
+</Accordion>
+
+<Tip>
+Use the `--explain` flag to see the SQL that MetricFlow generates. This helps you understand what's happening under the hood and optimize your semantic models.
+</Tip>
+
+## Resources
+
+- [dbt Semantic Layer docs](https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl)
+- [MetricFlow GitHub](https://github.com/dbt-labs/metricflow)
+- [dbt-duckdb adapter](https://github.com/duckdb/dbt-duckdb)
